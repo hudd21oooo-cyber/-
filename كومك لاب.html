@@ -1,0 +1,553 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>كومك لاب</title>
+<meta name="claude:search" content="Comic Lab (كومك لاب) is an Arabic, right-to-left comic book library website. Visitors pick a publisher such as DC, Marvel, Image or Dark Horse, search and sort titles, save favorites and open a details panel. Bold comic-panel look with halftone dots, thick outlines, hard shadows and pop-in animations, with light and dark themes.">
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bangers&family=Cairo:wght@400;600;700&family=Lalezar&display=swap">
+<style>
+/* Layout: sticky comic header, yellow halftone hero with a spinning burst, ticker strip, publisher panels that act as filters, then a card grid of generated covers. */
+:root{
+  --paper:#f3f4fa; --panel:#ffffff; --ink:#14141c; --muted:#585a70; --line:#14141c;
+  --yellow:#ffd60a;
+  --dc:#2b59ff; --marvel:#ef233c; --image:#0e8f5f; --dh:#ff8c1a; --indie:#8b4dff;
+  --f-display:'Lalezar','Cairo',system-ui,sans-serif;
+  --f-body:'Cairo',system-ui,-apple-system,'Segoe UI',sans-serif;
+  --f-comic:'Bangers','Lalezar','Impact',sans-serif;
+  --gl:max(16px,env(safe-area-inset-left,0px));
+  --gr:max(16px,env(safe-area-inset-right,0px));
+}
+@media (prefers-color-scheme:dark){
+  :root:not([data-theme="light"]){
+    --paper:#12121b; --panel:#1d1d2c; --ink:#f3f3fb; --muted:#a6a8c2; --line:#f3f3fb; color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --paper:#12121b; --panel:#1d1d2c; --ink:#f3f3fb; --muted:#a6a8c2; --line:#f3f3fb; color-scheme:dark;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{
+  margin:0; background:var(--paper); color:var(--ink);
+  font-family:var(--f-body); font-size:16px; line-height:1.6;
+  overflow-x:hidden;
+}
+body::before{
+  content:""; position:fixed; inset:0 0 auto; height:env(safe-area-inset-top,0px);
+  z-index:30; background:var(--panel);
+}
+[lang="en"]{letter-spacing:.04em}
+button,input,select{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--dc); outline-offset:3px}
+.wrap{max-width:1180px; margin-inline:auto; padding-left:var(--gl); padding-right:var(--gr)}
+
+/* Header */
+.site-head{
+  position:sticky; top:env(safe-area-inset-top,0px); z-index:20;
+  background:var(--panel); border-bottom:3px solid var(--line);
+}
+.head-in{display:flex; align-items:center; justify-content:space-between; gap:12px; padding-block:10px}
+.logo{
+  font-family:var(--f-display); font-size:1.9rem; line-height:1; color:#14141c;
+  background:var(--yellow); border:3px solid #14141c; padding:.15em .5em .25em;
+  box-shadow:4px 4px 0 #14141c; transform:rotate(-2deg); text-decoration:none;
+  transition:transform .25s;
+}
+.logo:hover{transform:rotate(1deg) scale(1.04)}
+.head-actions{display:flex; align-items:center; gap:10px}
+.nav-link{font-weight:700; text-decoration:none; color:var(--ink); padding:.3em .6em}
+.nav-link:hover{text-decoration:underline; text-decoration-thickness:3px; text-underline-offset:5px}
+.theme-btn{
+  border:3px solid var(--line); background:var(--panel); border-radius:10px; padding:.25em .8em; cursor:pointer;
+  font-weight:700; box-shadow:3px 3px 0 var(--line); transition:transform .15s, box-shadow .15s;
+}
+.theme-btn:active{transform:translate(3px,3px); box-shadow:0 0 0 var(--line)}
+
+/* Hero */
+.hero{
+  background-color:var(--yellow); color:#14141c; border-bottom:3px solid var(--line);
+  background-image:radial-gradient(rgba(20,20,28,.16) 18%, transparent 20%);
+  background-size:16px 16px; overflow:hidden;
+}
+.hero-in{display:grid; grid-template-columns:1.25fr .75fr; gap:28px; align-items:center; padding-block:44px 52px}
+.hero-in>*{min-width:0}
+.hero h1{
+  font-family:var(--f-display); font-weight:400; margin:0 0 14px;
+  font-size:clamp(2.3rem,7vw,4.4rem); line-height:1.2; text-wrap:balance;
+  animation:slam .7s cubic-bezier(.2,1.3,.4,1) backwards;
+}
+.hero h1 mark{
+  background:#14141c; color:var(--yellow); padding:0 .25em .08em; display:inline-block;
+  transform:rotate(-1.5deg); margin-top:.1em;
+}
+.hero p{font-size:1.15rem; font-weight:600; max-width:34ch; margin:0 0 22px; animation:rise .6s .2s backwards}
+.btn{
+  display:inline-block; background:#14141c; color:#fff; text-decoration:none; font-weight:700;
+  padding:.6em 1.4em; border:3px solid #14141c; border-radius:10px; box-shadow:5px 5px 0 var(--marvel);
+  transition:transform .15s, box-shadow .15s; animation:rise .6s .35s backwards;
+}
+.btn:hover{transform:translate(-2px,-2px); box-shadow:7px 7px 0 var(--marvel)}
+.btn:active{transform:translate(4px,4px); box-shadow:1px 1px 0 var(--marvel)}
+.burst-box{position:relative; width:min(100%,300px); margin-inline:auto; padding-top:44px}
+.burst{display:block; width:100%; height:auto; overflow:visible}
+.burst .star-spin{transform-origin:100px 100px; animation:spin 26s linear infinite}
+.burst text{
+  font-family:var(--f-display); font-size:46px; fill:#fff; stroke:#14141c; stroke-width:7px; paint-order:stroke;
+  text-anchor:middle; animation:pulse 2.4s ease-in-out infinite; transform-origin:100px 100px;
+}
+.bubble{
+  position:absolute; top:0; inset-inline-start:0; z-index:2; background:#fff; color:#14141c; border:3px solid #14141c;
+  border-radius:22px; padding:.35em .9em; font-weight:700; font-size:.95rem; box-shadow:4px 4px 0 #14141c;
+  animation:float 3.2s ease-in-out infinite;
+}
+.bubble::after{
+  content:""; position:absolute; bottom:-11px; inset-inline-start:30px; width:18px; height:18px; background:#fff;
+  border-inline-end:3px solid #14141c; border-bottom:3px solid #14141c; transform:rotate(45deg);
+}
+
+/* Ticker */
+.ticker{background:var(--line); color:var(--paper); overflow:hidden; border-bottom:3px solid var(--line)}
+.ticker-track{display:flex; width:max-content; animation:marquee 30s linear infinite}
+.ticker-track span{font-family:var(--f-comic); font-size:1.35rem; padding:.2em 0; white-space:nowrap}
+.ticker-track i{display:inline-block; width:10px; height:10px; background:var(--yellow); transform:rotate(45deg); margin:0 1.4rem}
+
+/* Library */
+.section-title{
+  font-family:var(--f-display); font-weight:400; font-size:clamp(1.8rem,5vw,2.6rem); line-height:1.2; margin:0 0 6px;
+}
+.section-sub{margin:0 0 22px; color:var(--muted)}
+#library{padding-block:44px 24px; scroll-margin-top:70px}
+.pubs{display:grid; grid-template-columns:repeat(auto-fit,minmax(150px,1fr)); gap:16px; margin-bottom:30px}
+.pub-btn{
+  --c:var(--ink); --on:var(--paper);
+  text-align:start; cursor:pointer; background:var(--panel); border:3px solid var(--line); border-top:12px solid var(--c);
+  border-radius:12px; padding:10px 14px 14px; box-shadow:5px 5px 0 var(--line);
+  display:flex; flex-direction:column; gap:2px; min-width:0;
+  transition:transform .15s, box-shadow .15s, background-color .2s, color .2s;
+}
+.pub-btn:hover{transform:translate(-2px,-2px); box-shadow:7px 7px 0 var(--line)}
+.pub-btn[aria-pressed="true"]{background:var(--c); color:var(--on); transform:translate(4px,4px); box-shadow:1px 1px 0 var(--line)}
+.pub-name{font-family:var(--f-comic); font-size:1.7rem; line-height:1.15; overflow-wrap:anywhere}
+.pub-name.ar{font-family:var(--f-display); font-size:1.5rem}
+.pub-count{font-weight:700; font-size:.9rem}
+.pub-desc{font-size:.82rem; line-height:1.45; opacity:.85}
+
+.toolbar{display:flex; flex-wrap:wrap; gap:12px; margin-bottom:12px}
+.field{
+  background:var(--panel); border:3px solid var(--line); border-radius:10px; padding:.5em .9em; min-width:0;
+  box-shadow:3px 3px 0 var(--line);
+}
+.search{flex:1 1 240px}
+.sort{flex:0 1 190px}
+.fav-toggle{cursor:pointer; font-weight:700; transition:transform .15s, box-shadow .15s, background-color .2s}
+.fav-toggle[aria-pressed="true"]{background:var(--marvel); color:#fff; transform:translate(3px,3px); box-shadow:0 0 0 var(--line)}
+.count{margin:6px 0 20px; color:var(--muted); font-weight:600; font-size:.95rem}
+
+.grid{display:grid; grid-template-columns:repeat(auto-fill,minmax(150px,1fr)); gap:22px 18px}
+@media (min-width:700px){.grid{grid-template-columns:repeat(auto-fill,minmax(190px,1fr)); gap:28px 22px}}
+.card{
+  position:relative; background:var(--panel); border:3px solid var(--line); border-radius:12px;
+  box-shadow:5px 5px 0 var(--line); min-width:0;
+  animation:pop .5s cubic-bezier(.2,.9,.3,1.25) backwards; animation-delay:calc(var(--i,0) * 40ms);
+  transition:transform .2s, box-shadow .2s;
+}
+.card:hover{transform:translate(-3px,-5px) rotate(-.8deg); box-shadow:9px 11px 0 var(--line)}
+.open{display:block; width:100%; padding:0; margin:0; border:0; background:none; text-align:start; cursor:pointer; border-radius:9px; overflow:hidden}
+.cover{
+  --c:var(--dc); display:block; position:relative; aspect-ratio:2/3; max-width:100%; overflow:hidden;
+  background-color:var(--c); border-bottom:3px solid var(--line); container-type:inline-size;
+}
+.cover::before{content:""; position:absolute; inset:8px; border:3px solid rgba(20,20,28,.85); z-index:1; pointer-events:none}
+.v0{background-image:repeating-conic-gradient(from 0deg at 50% 42%, rgba(255,255,255,.24) 0 7deg, transparent 7deg 14deg)}
+.v1{background-image:radial-gradient(rgba(20,20,28,.3) 22%, transparent 24%); background-size:14px 14px}
+.v2{background-image:repeating-linear-gradient(135deg, rgba(255,255,255,.22) 0 14px, transparent 14px 28px)}
+.v3{background-image:radial-gradient(circle at 50% 100%, rgba(255,255,255,.3) 0 30%, transparent 30% 38%, rgba(255,255,255,.18) 38% 46%, transparent 46%), radial-gradient(rgba(20,20,28,.2) 18%, transparent 20%); background-size:100% 100%, 12px 12px}
+.big{
+  position:absolute; inset:0 0 26% 0; display:grid; place-items:center; z-index:2;
+  font-family:var(--f-comic); font-size:6rem; line-height:1; color:#fff; -webkit-text-stroke:3px #14141c;
+  text-shadow:5px 5px 0 #14141c; letter-spacing:0; transition:transform .3s;
+}
+@supports (font-size:1cqw){.big{font-size:62cqw}}
+.card:hover .big{transform:scale(1.12) rotate(-4deg)}
+.year{
+  position:absolute; top:14px; inset-inline-start:14px; z-index:3; min-width:44px; height:44px; padding:0 6px;
+  display:grid; place-items:center; border-radius:50%; background:#ffd60a; color:#14141c; border:3px solid #14141c;
+  font-family:var(--f-comic); font-size:1rem; letter-spacing:0;
+}
+.ctitle{
+  position:absolute; inset-inline:0; bottom:0; z-index:3; padding:9px 12px 11px; background:#14141c; color:#fff;
+  box-shadow:0 -4px 0 #ffd60a; font-family:var(--f-comic); text-transform:uppercase; line-height:1.1;
+  font-size:1rem; text-align:center; text-wrap:balance; direction:ltr;
+}
+@supports (font-size:1cqw){.ctitle{font-size:clamp(.95rem,9.5cqw,2rem)}}
+.info{display:flex; flex-wrap:wrap; align-items:center; gap:6px 8px; padding:10px 12px 12px}
+.chip{
+  display:inline-block; background:var(--c); color:var(--on,#fff); font-family:var(--f-comic); font-size:.95rem;
+  padding:0 .6em; border:2px solid var(--line); border-radius:6px; line-height:1.45;
+}
+.chip.ar{font-family:var(--f-body); font-weight:700; font-size:.8rem}
+.genre{font-size:.82rem; font-weight:700; color:var(--muted)}
+.by{flex-basis:100%; font-size:.82rem; color:var(--muted); direction:ltr; text-align:start; overflow-wrap:anywhere; letter-spacing:0}
+.fav{
+  position:absolute; top:12px; inset-inline-end:12px; z-index:4; width:38px; height:38px; display:grid; place-items:center;
+  background:var(--panel); border:3px solid var(--line); border-radius:50%; cursor:pointer; padding:0;
+  transition:transform .15s, background-color .2s;
+}
+.fav:hover{transform:scale(1.12)}
+.fav svg{width:18px; height:18px; fill:none; stroke:var(--ink); stroke-width:2.4}
+.fav[aria-pressed="true"]{background:var(--marvel)}
+.fav[aria-pressed="true"] svg{fill:#fff; stroke:#fff}
+.fav.beat{animation:beat .4s}
+
+.empty{
+  display:none; margin:30px auto; max-width:420px; text-align:center; background:var(--panel); border:3px solid var(--line);
+  border-radius:22px; padding:24px; box-shadow:5px 5px 0 var(--line); font-weight:700; animation:pop .4s backwards;
+}
+.empty.show{display:block}
+.empty b{display:block; font-family:var(--f-display); font-weight:400; font-size:1.7rem}
+
+/* Modal */
+.overlay{
+  position:fixed; inset:0; z-index:50; display:grid; place-items:center; background:rgba(10,10,18,.65);
+  padding:max(16px,env(safe-area-inset-top,0px)) var(--gr) max(16px,env(safe-area-inset-bottom,0px)) var(--gl);
+  animation:fade .2s;
+}
+.sheet{
+  position:relative; width:min(100%,760px); max-height:100%; overflow:auto; background:var(--panel); border:3px solid var(--line);
+  border-radius:16px; box-shadow:8px 8px 0 var(--line); display:grid; grid-template-columns:minmax(0,240px) minmax(0,1fr);
+  animation:pop .35s cubic-bezier(.2,.9,.3,1.25);
+}
+.m-cover{padding:20px 0 20px 20px; padding-inline:20px 0; min-width:0}
+.m-cover .cover{border:3px solid var(--line); border-radius:8px}
+.m-body{padding:24px 22px 22px; min-width:0}
+.m-body h2{
+  font-family:var(--f-comic); font-weight:400; font-size:clamp(1.7rem,5vw,2.4rem); line-height:1.1; margin:0 0 10px;
+  direction:ltr; text-align:start; text-transform:uppercase; overflow-wrap:anywhere;
+}
+.m-meta{display:flex; flex-wrap:wrap; gap:8px; align-items:center; margin-bottom:14px}
+.m-list{display:grid; grid-template-columns:auto 1fr; gap:4px 14px; margin:0 0 14px}
+.m-list dt{font-weight:700; color:var(--muted)}
+.m-list dd{margin:0; min-width:0; overflow-wrap:anywhere}
+.m-body p{margin:0 0 18px}
+.close{
+  position:absolute; top:10px; inset-inline-end:10px; z-index:5; width:40px; height:40px; border-radius:50%; cursor:pointer;
+  border:3px solid var(--line); background:var(--yellow); color:#14141c; font-size:1.4rem; line-height:1; font-weight:700;
+}
+.m-fav{
+  border:3px solid var(--line); background:var(--panel); border-radius:10px; padding:.4em 1.1em; font-weight:700; cursor:pointer;
+  box-shadow:4px 4px 0 var(--line); transition:transform .15s, box-shadow .15s, background-color .2s;
+}
+.m-fav[aria-pressed="true"]{background:var(--marvel); color:#fff}
+.m-fav:active{transform:translate(4px,4px); box-shadow:0 0 0 var(--line)}
+
+.foot{margin-top:50px; border-top:3px solid var(--line); background:var(--panel)}
+.foot .wrap{padding-block:26px 34px; display:flex; flex-wrap:wrap; gap:10px 24px; justify-content:space-between; align-items:center}
+.foot .logo{font-size:1.4rem}
+.foot p{margin:0; color:var(--muted); font-size:.88rem; max-width:62ch}
+
+@media (max-width:760px){
+  .hero-in{grid-template-columns:1fr; padding-block:32px 40px}
+  .burst-box{width:min(100%,240px)}
+  .sheet{grid-template-columns:1fr}
+  .m-cover{width:min(100%,220px); margin-inline:auto; padding:20px 20px 0}
+  .nav-link{display:none}
+}
+
+@keyframes slam{from{opacity:0; transform:scale(1.4) rotate(-3deg)} to{opacity:1; transform:none}}
+@keyframes rise{from{opacity:0; transform:translateY(16px)} to{opacity:1; transform:none}}
+@keyframes pop{from{opacity:0; transform:translateY(22px) scale(.9) rotate(-2deg)} to{opacity:1; transform:none}}
+@keyframes fade{from{opacity:0} to{opacity:1}}
+@keyframes spin{to{transform:rotate(360deg)}}
+@keyframes pulse{0%,100%{transform:rotate(-8deg) scale(1)} 50%{transform:rotate(-8deg) scale(1.1)}}
+@keyframes float{0%,100%{transform:translateY(0)} 50%{transform:translateY(-7px)}}
+@keyframes marquee{to{transform:translateX(-50%)}}
+@keyframes beat{0%{transform:scale(1)} 40%{transform:scale(1.35)} 100%{transform:scale(1)}}
+@media (prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation:none !important; transition:none !important; scroll-behavior:auto !important}
+}
+</style>
+
+<div dir="rtl" lang="ar">
+<header class="site-head">
+  <div class="wrap head-in">
+    <a class="logo" href="#top">كومك لاب</a>
+    <div class="head-actions">
+      <a class="nav-link" href="#library">المكتبة</a>
+      <button class="theme-btn" id="themeBtn" type="button" aria-label="تبديل المظهر">ليلي</button>
+    </div>
+  </div>
+</header>
+
+<main id="top">
+  <section class="hero">
+    <div class="wrap hero-in">
+      <div>
+        <h1>مكتبة كومكس <mark>مرتبة حسب الشركة</mark></h1>
+        <p>اختر الناشر، تصفّح العناوين، واحفظ ما يعجبك في المفضلة.</p>
+        <a class="btn" href="#library">تصفّح المكتبة</a>
+      </div>
+      <div class="burst-box">
+        <div class="bubble" id="bubble">عناوين بانتظارك</div>
+        <svg class="burst" viewBox="0 0 200 200" role="img" aria-label="كومك">
+          <polygon id="starShadow" fill="#14141c" transform="translate(7 7)"></polygon>
+          <g class="star-spin"><polygon id="star" fill="#ef233c" stroke="#14141c" stroke-width="5" stroke-linejoin="round"></polygon></g>
+          <text x="100" y="116">كومك!</text>
+        </svg>
+      </div>
+    </div>
+  </section>
+
+  <div class="ticker" dir="ltr" aria-hidden="true">
+    <div class="ticker-track" id="ticker"></div>
+  </div>
+
+  <section id="library" class="wrap">
+    <h2 class="section-title">اختر الناشر</h2>
+    <p class="section-sub">اضغط على شركة لعرض عناويناها فقط، أو اعرض الكل.</p>
+    <div class="pubs" id="pubs"></div>
+
+    <div class="toolbar">
+      <input class="field search" id="q" type="search" placeholder="ابحث عن عنوان أو مؤلف" aria-label="بحث">
+      <select class="field sort" id="sort" aria-label="الترتيب">
+        <option value="def">الترتيب الافتراضي</option>
+        <option value="new">الأحدث أولاً</option>
+        <option value="old">الأقدم أولاً</option>
+        <option value="az">حسب الاسم</option>
+      </select>
+      <button class="field fav-toggle" id="favOnly" type="button" aria-pressed="false">المفضلة فقط</button>
+    </div>
+    <p class="count" id="count" aria-live="polite"></p>
+    <div class="grid" id="grid"></div>
+    <div class="empty" id="empty"><b>لا توجد نتائج</b>جرّب كلمة أخرى أو اختر ناشراً مختلفاً.</div>
+  </section>
+</main>
+
+<footer class="foot">
+  <div class="wrap">
+    <a class="logo" href="#top">كومك لاب</a>
+    <p>أسماء الناشرين والعناوين تعود لأصحابها وتُعرض هنا للتصنيف فقط. الأغلفة المعروضة تصاميم أصلية للموقع وليست الأغلفة الرسمية.</p>
+  </div>
+</footer>
+
+<div class="overlay" id="ov" hidden>
+  <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="mTitle">
+    <button class="close" id="close" type="button" aria-label="إغلاق">×</button>
+    <div class="m-cover" id="mCover"></div>
+    <div class="m-body">
+      <h2 id="mTitle" lang="en"></h2>
+      <div class="m-meta" id="mMeta"></div>
+      <dl class="m-list" id="mList"></dl>
+      <p id="mDesc"></p>
+      <button class="m-fav" id="mFav" type="button" aria-pressed="false"></button>
+    </div>
+  </div>
+</div>
+</div>
+
+<script>
+(function(){
+  var root=document.documentElement; root.lang='ar'; root.dir='rtl';
+
+  var PUBS={
+    dc:{n:'DC',c:'var(--dc)',on:'#fff',d:'أساطير الأبطال الكلاسيكيين وعوالمهم'},
+    marvel:{n:'Marvel',c:'var(--marvel)',on:'#fff',d:'أبطال من الحياة اليومية ومن الكون الواسع'},
+    image:{n:'Image',c:'var(--image)',on:'#fff',d:'أعمال يملكها صُنّاعها أنفسهم'},
+    dh:{n:'Dark Horse',c:'var(--dh)',on:'#14141c',d:'رعب وجريمة وخيال بنكهة مختلفة'},
+    indie:{n:'مستقلة وأخرى',c:'var(--indie)',on:'#fff',d:'سير ذاتية وأعمال من دور نشر متنوعة',ar:true}
+  };
+  var ORDER=['dc','marvel','image','dh','indie'];
+
+  var DATA=[
+    {t:'Batman: Year One',p:'dc',y:1987,by:'Frank Miller, David Mazzucchelli',g:'أبطال خارقون',d:'السنة الأولى لباتمان في غوثام، ومعها بداية رحلة جيمس غوردن في الشرطة.'},
+    {t:'Watchmen',p:'dc',y:1986,by:'Alan Moore, Dave Gibbons',g:'خيال علمي',d:'أبطال متقاعدون في عالم بديل، وقصة تعيد النظر في فكرة البطل الخارق نفسها.'},
+    {t:'The Sandman',p:'dc',y:1989,by:'Neil Gaiman',g:'خيال',d:'ملك الأحلام يخرج من أسر طويل ويحاول إعادة ترتيب مملكته.'},
+    {t:'The Dark Knight Returns',p:'dc',y:1986,by:'Frank Miller',g:'أبطال خارقون',d:'بروس واين يعود إلى الزي بعد سنوات من الاعتزال، في غوثام أكثر قتامة.'},
+    {t:'Superman: Red Son',p:'dc',y:2003,by:'Mark Millar',g:'خيال علمي',d:'ماذا لو نشأ سوبرمان في الاتحاد السوفيتي بدل أمريكا؟'},
+    {t:'Flashpoint',p:'dc',y:2011,by:'Geoff Johns, Andy Kubert',g:'أبطال خارقون',d:'باري ألن يستيقظ في خط زمني مختلف تماماً ويحاول إصلاحه.'},
+
+    {t:'The Amazing Spider-Man',p:'marvel',y:1963,by:'Stan Lee, Steve Ditko',g:'أبطال خارقون',d:'بيتر باركر، طالب يوازن بين حياته اليومية ومسؤولية القوى التي يملكها.'},
+    {t:'X-Men: Days of Future Past',p:'marvel',y:1981,by:'Chris Claremont, John Byrne',g:'خيال علمي',d:'رسالة من مستقبل مظلم تُرسل إلى الماضي لمنع كارثة قادمة.'},
+    {t:'Civil War',p:'marvel',y:2006,by:'Mark Millar, Steve McNiven',g:'أبطال خارقون',d:'انقسام الأبطال حول قانون تسجيل أصحاب القوى.'},
+    {t:'Daredevil: Born Again',p:'marvel',y:1986,by:'Frank Miller, David Mazzucchelli',g:'جريمة ودراما',d:'ماثيو موردوك يفقد كل شيء بعدما يكشف عدوه هويته السرية.'},
+    {t:'Infinity Gauntlet',p:'marvel',y:1991,by:'Jim Starlin, George Pérez',g:'ملحمة فضائية',d:'ثانوس يجمع أحجار اللانهاية، والكون كله في مواجهته.'},
+    {t:'Ms. Marvel',p:'marvel',y:2014,by:'G. Willow Wilson, Adrian Alphona',g:'أبطال خارقون',d:'كامالا خان، مراهقة من جيرسي سيتي، تكتشف قواها وتبحث عن هويتها.'},
+
+    {t:'Saga',p:'image',y:2012,by:'Brian K. Vaughan, Fiona Staples',g:'ملحمة فضائية',d:'عاشقان من جانبين متحاربين يهربان مع طفلتهما عبر المجرة.'},
+    {t:'The Walking Dead',p:'image',y:2003,by:'Robert Kirkman, Tony Moore',g:'رعب',d:'ريك غرايمز يستيقظ في عالم اجتاحه الموتى ويبحث عن عائلته.'},
+    {t:'Invincible',p:'image',y:2003,by:'Robert Kirkman, Cory Walker',g:'أبطال خارقون',d:'مراهق يرث قوى والده، ثم يكتشف الثمن الحقيقي لهذا الإرث.'},
+    {t:'Spawn',p:'image',y:1992,by:'Todd McFarlane',g:'رعب',d:'جندي يعود من الموت إلى الأرض بقوى غامضة وثمن ثقيل.'},
+    {t:'Monstress',p:'image',y:2015,by:'Marjorie Liu, Sana Takeda',g:'خيال',d:'فتاة في عالم من الحرب والسحر تحمل في داخلها وحشاً قديماً.'},
+
+    {t:'Hellboy',p:'dh',y:1994,by:'Mike Mignola',g:'رعب',d:'شيطان رباه البشر يعمل محققاً في الظواهر الخارقة.'},
+    {t:'Sin City',p:'dh',y:1991,by:'Frank Miller',g:'جريمة ودراما',d:'حكايات جريمة بالأبيض والأسود في مدينة يملؤها الفساد.'},
+    {t:'Black Hammer',p:'dh',y:2016,by:'Jeff Lemire, Dean Ormston',g:'أبطال خارقون',d:'أبطال عالقون في قرية ريفية ولا يستطيعون مغادرتها.'},
+    {t:'The Umbrella Academy',p:'dh',y:2007,by:'Gerard Way, Gabriel Bá',g:'خيال',d:'إخوة بقوى خاصة يجتمعون من جديد بعد وفاة والدهم بالتبني.'},
+    {t:'The Mask',p:'dh',y:1989,by:'Mike Richardson, Mark Badger',g:'رعب',d:'قناع قديم يمنح من يلبسه قوى بلا حدود، ويطلق أسوأ ما فيه.'},
+
+    {t:'Maus',p:'indie',y:1986,by:'Art Spiegelman',g:'سيرة ذاتية',d:'سيرة والد المؤلف كناجٍ من الهولوكوست، مرسومة بشخصيات حيوانية.'},
+    {t:'Persepolis',p:'indie',y:2000,by:'Marjane Satrapi',g:'سيرة ذاتية',d:'طفولة ومراهقة في إيران بعد الثورة، بعين فتاة تكبر مع الأحداث.'},
+    {t:'Bone',p:'indie',y:1991,by:'Jeff Smith',g:'خيال',d:'ثلاثة أبناء عم يضيعون في وادٍ غريب ويدخلون مغامرة فانتازية.'},
+    {t:'Scott Pilgrim',p:'indie',y:2004,by:'Bryan Lee O\u2019Malley',g:'كوميديا',d:'عازف شاب يواجه الطليقين الأشرار السبعة لحبيبته الجديدة.'},
+    {t:'Blankets',p:'indie',y:2003,by:'Craig Thompson',g:'سيرة ذاتية',d:'قصة الحب الأول والإيمان في مراهقة المؤلف.'}
+  ];
+  DATA.forEach(function(c,i){c.id=i});
+
+  var state={pub:'all',q:'',sort:'def',fav:false};
+  var favs={};
+  try{var raw=localStorage.getItem('comiclab-favs'); if(raw){JSON.parse(raw).forEach(function(i){favs[i]=true})}}catch(e){}
+  function saveFavs(){try{localStorage.setItem('comiclab-favs',JSON.stringify(Object.keys(favs).map(Number)))}catch(e){}}
+
+  var $=function(id){return document.getElementById(id)};
+  var grid=$('grid'), pubsEl=$('pubs'), countEl=$('count'), emptyEl=$('empty');
+
+  /* Hero burst and bubble */
+  (function(){
+    var n=14, pts=[];
+    for(var i=0;i<n*2;i++){
+      var r=i%2?66:94, a=Math.PI*i/n;
+      pts.push((100+r*Math.cos(a)).toFixed(1)+','+(100+r*Math.sin(a)).toFixed(1));
+    }
+    $('star').setAttribute('points',pts.join(' '));
+    $('starShadow').setAttribute('points',pts.join(' '));
+    $('bubble').textContent=DATA.length+' عنواناً من '+ORDER.length+' ناشرين';
+  })();
+
+  /* Ticker */
+  (function(){
+    var names=['DC','MARVEL','IMAGE','DARK HORSE','INDIE'], html='';
+    for(var k=0;k<8;k++){names.forEach(function(n){html+='<span lang="en">'+n+'</span><i></i>'})}
+    $('ticker').innerHTML=html;
+  })();
+
+  /* Publisher panels */
+  function countFor(k){return DATA.filter(function(c){return k==='all'||c.p===k}).length}
+  function renderPubs(){
+    var h='<button type="button" class="pub-btn" data-pub="all" style="--c:var(--ink);--on:var(--paper)" aria-pressed="'+(state.pub==='all')+'">'
+      +'<span class="pub-name ar">الكل</span><span class="pub-count">'+countFor('all')+' عنواناً</span><span class="pub-desc">كل ما في المكتبة</span></button>';
+    ORDER.forEach(function(k){
+      var p=PUBS[k];
+      h+='<button type="button" class="pub-btn" data-pub="'+k+'" style="--c:'+p.c+';--on:'+p.on+'" aria-pressed="'+(state.pub===k)+'">'
+        +'<span class="pub-name'+(p.ar?' ar':'')+'"'+(p.ar?'':' lang="en"')+'>'+p.n+'</span>'
+        +'<span class="pub-count">'+countFor(k)+' عناوين</span><span class="pub-desc">'+p.d+'</span></button>';
+    });
+    pubsEl.innerHTML=h;
+  }
+
+  /* Covers and cards */
+  var heart='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-7.5-4.6-9.5-9.3C1.1 8.3 3 5 6.3 5c2 0 3.5 1.1 4.2 2.4h3C14.2 6.1 15.700 5 17.700 5 21 5 22.900 8.300 21.500 11.700 19.500 16.400 12 21 12 21z" transform="translate(0 -.5)"/></svg>';
+  function coverHTML(c){
+    var letter=c.t.replace(/^The\s+/i,'').charAt(0);
+    return '<span class="cover v'+(c.id%4)+'" style="--c:'+PUBS[c.p].c+'">'
+      +'<span class="year" lang="en">'+c.y+'</span>'
+      +'<span class="big" lang="en" aria-hidden="true">'+letter+'</span>'
+      +'<span class="ctitle" lang="en">'+c.t+'</span></span>';
+  }
+  function chipHTML(c){
+    var p=PUBS[c.p];
+    return '<span class="chip'+(p.ar?' ar':'')+'" style="--c:'+p.c+';--on:'+p.on+'"'+(p.ar?'':' lang="en"')+'>'+p.n+'</span>';
+  }
+  function cardHTML(c,i){
+    return '<article class="card" style="--i:'+Math.min(i,12)+'">'
+      +'<button type="button" class="open" data-id="'+c.id+'" aria-label="تفاصيل '+c.t+'">'
+      +coverHTML(c)
+      +'<span class="info">'+chipHTML(c)+'<span class="genre">'+c.g+'</span><span class="by" lang="en">'+c.by.split(',')[0]+'</span></span>'
+      +'</button>'
+      +'<button type="button" class="fav" data-fav="'+c.id+'" aria-pressed="'+(!!favs[c.id])+'" aria-label="إضافة '+c.t+' إلى المفضلة">'+heart+'</button>'
+      +'</article>';
+  }
+
+  function visible(){
+    var q=state.q.trim().toLowerCase();
+    var list=DATA.filter(function(c){
+      if(state.pub!=='all' && c.p!==state.pub) return false;
+      if(state.fav && !favs[c.id]) return false;
+      if(q){
+        var hay=(c.t+' '+c.by+' '+c.g+' '+c.d).toLowerCase();
+        if(hay.indexOf(q)<0) return false;
+      }
+      return true;
+    });
+    if(state.sort==='new') list.sort(function(a,b){return b.y-a.y});
+    else if(state.sort==='old') list.sort(function(a,b){return a.y-b.y});
+    else if(state.sort==='az') list.sort(function(a,b){return a.t.localeCompare(b.t)});
+    return list;
+  }
+  function render(){
+    var list=visible();
+    grid.innerHTML=list.map(cardHTML).join('');
+    countEl.textContent='عرض '+list.length+' من '+DATA.length+' عنواناً';
+    emptyEl.classList.toggle('show',list.length===0);
+  }
+
+  /* Events */
+  pubsEl.addEventListener('click',function(e){
+    var b=e.target.closest('.pub-btn'); if(!b) return;
+    state.pub=b.getAttribute('data-pub'); renderPubs(); render();
+  });
+  $('q').addEventListener('input',function(e){state.q=e.target.value; render()});
+  $('sort').addEventListener('change',function(e){state.sort=e.target.value; render()});
+  $('favOnly').addEventListener('click',function(e){
+    state.fav=!state.fav; e.currentTarget.setAttribute('aria-pressed',state.fav); render();
+  });
+
+  function toggleFav(id){
+    if(favs[id]) delete favs[id]; else favs[id]=true;
+    saveFavs();
+  }
+  grid.addEventListener('click',function(e){
+    var f=e.target.closest('.fav');
+    if(f){
+      var id=+f.getAttribute('data-fav'); toggleFav(id);
+      if(state.fav){render()} else {
+        f.setAttribute('aria-pressed',!!favs[id]); f.classList.remove('beat'); void f.offsetWidth; f.classList.add('beat');
+      }
+      return;
+    }
+    var o=e.target.closest('.open'); if(o) openModal(+o.getAttribute('data-id'),o);
+  });
+
+  /* Modal */
+  var ov=$('ov'), lastFocus=null, curId=null;
+  function openModal(id,opener){
+    var c=DATA[id]; curId=id; lastFocus=opener||null;
+    $('mCover').innerHTML=coverHTML(c);
+    $('mTitle').textContent=c.t;
+    $('mMeta').innerHTML=chipHTML(c)+'<span class="genre">'+c.g+'</span>';
+    $('mList').innerHTML='<dt>سنة الإصدار</dt><dd lang="en">'+c.y+'</dd><dt>المؤلفون</dt><dd dir="ltr" lang="en" style="text-align:start;letter-spacing:0">'+c.by+'</dd>';
+    $('mDesc').textContent=c.d;
+    syncModalFav();
+    ov.hidden=false; document.body.style.overflow='hidden';
+    $('close').focus();
+  }
+  function syncModalFav(){
+    var on=!!favs[curId], b=$('mFav');
+    b.setAttribute('aria-pressed',on); b.textContent=on?'في المفضلة':'أضف إلى المفضلة';
+  }
+  function closeModal(){
+    ov.hidden=true; document.body.style.overflow='';
+    if(lastFocus && document.body.contains(lastFocus)) lastFocus.focus();
+  }
+  $('mFav').addEventListener('click',function(){toggleFav(curId); syncModalFav(); render()});
+  $('close').addEventListener('click',closeModal);
+  ov.addEventListener('click',function(e){if(e.target===ov) closeModal()});
+  document.addEventListener('keydown',function(e){if(e.key==='Escape' && !ov.hidden) closeModal()});
+
+  /* Theme */
+  var mq=window.matchMedia('(prefers-color-scheme: dark)');
+  function isDark(){
+    var t=root.getAttribute('data-theme');
+    return t?t==='dark':mq.matches;
+  }
+  function syncThemeBtn(){$('themeBtn').textContent=isDark()?'نهاري':'ليلي'}
+  try{var saved=localStorage.getItem('comiclab-theme'); if(saved==='dark'||saved==='light') root.setAttribute('data-theme',saved)}catch(e){}
+  $('themeBtn').addEventListener('click',function(){
+    var next=isDark()?'light':'dark';
+    root.setAttribute('data-theme',next);
+    try{localStorage.setItem('comiclab-theme',next)}catch(e){}
+    syncThemeBtn();
+  });
+  syncThemeBtn();
+
+  renderPubs(); render();
+})();
+</script>
+
+</body></html>
