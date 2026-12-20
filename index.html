@@ -1,5 +1,11 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
 <title>كومك لاب</title>
-<meta name="claude:search" content="Comic Lab (كومك لاب) is an Arabic, right-to-left comic book library website. Visitors pick a publisher such as DC, Marvel, Image or Dark Horse, search and sort titles, save favorites and open a details panel. Bold comic-panel look with halftone dots, thick outlines, hard shadows and pop-in animations, with light and dark themes.">
+<meta name="description" content="كومك لاب: مكتبة كومكس عربية مرتبة حسب الناشر. تصفّح عناوين DC وMarvel وImage وDark Horse وغيرها، وابحث واحفظ المفضلة.">
+<meta name="claude:search" content="Comic Lab (كومك لاب) is an Arabic, right-to-left comic book library website. Visitors pick a publisher such as DC, Marvel, Image or Dark Horse, search and sort titles, save favorites and open a details panel. Bold comic-panel look with halftone dots, thick outlines, hard shadows, comic-style transition effects and sound effects, with light and dark themes. Visitors can also add CBZ, PDF or image comics to a private on-device library and read them in a built-in reader.">
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bangers&family=Cairo:wght@400;600;700&family=Lalezar&display=swap">
 <style>
@@ -23,6 +29,7 @@
   --paper:#12121b; --panel:#1d1d2c; --ink:#f3f3fb; --muted:#a6a8c2; --line:#f3f3fb; color-scheme:dark;
 }
 *{box-sizing:border-box}
+[hidden]{display:none !important}
 html{scroll-behavior:smooth}
 body{
   margin:0; background:var(--paper); color:var(--ink);
@@ -114,7 +121,7 @@ button,input,select{font:inherit;color:inherit}
 }
 .section-sub{margin:0 0 22px; color:var(--muted)}
 #library{padding-block:44px 24px; scroll-margin-top:70px}
-.pubs{display:grid; grid-template-columns:repeat(auto-fit,minmax(150px,1fr)); gap:16px; margin-bottom:30px}
+.pubs{display:flex; gap:12px; overflow-x:auto; scroll-snap-type:x proximity; padding:4px 6px 14px; margin:0 -6px 18px; -webkit-overflow-scrolling:touch}
 .pub-btn{
   --c:var(--ink); --on:var(--paper);
   text-align:start; cursor:pointer; background:var(--panel); border:3px solid var(--line); border-top:12px solid var(--c);
@@ -127,7 +134,8 @@ button,input,select{font:inherit;color:inherit}
 .pub-name{font-family:var(--f-comic); font-size:1.7rem; line-height:1.15; overflow-wrap:anywhere}
 .pub-name.ar{font-family:var(--f-display); font-size:1.5rem}
 .pub-count{font-weight:700; font-size:.9rem}
-.pub-desc{font-size:.82rem; line-height:1.45; opacity:.85}
+.pub-desc{font-size:.82rem; line-height:1.45; opacity:.85; display:none}
+.pub-btn{flex:0 0 auto; min-width:132px; scroll-snap-align:start}
 
 .toolbar{display:flex; flex-wrap:wrap; gap:12px; margin-bottom:12px}
 .field{
@@ -140,8 +148,9 @@ button,input,select{font:inherit;color:inherit}
 .fav-toggle[aria-pressed="true"]{background:var(--marvel); color:#fff; transform:translate(3px,3px); box-shadow:0 0 0 var(--line)}
 .count{margin:6px 0 20px; color:var(--muted); font-weight:600; font-size:.95rem}
 
-.grid{display:grid; grid-template-columns:repeat(auto-fill,minmax(150px,1fr)); gap:22px 18px}
-@media (min-width:700px){.grid{grid-template-columns:repeat(auto-fill,minmax(190px,1fr)); gap:28px 22px}}
+.grid{display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:20px 14px}
+@media (min-width:640px){.grid{grid-template-columns:repeat(auto-fill,minmax(190px,1fr)); gap:28px 22px}}
+@media (min-width:1000px){.grid{grid-template-columns:repeat(auto-fill,minmax(210px,1fr)); gap:34px 28px}}
 .card{
   position:relative; background:var(--panel); border:3px solid var(--line); border-radius:12px;
   box-shadow:5px 5px 0 var(--line); min-width:0;
@@ -242,13 +251,143 @@ button,input,select{font:inherit;color:inherit}
 .foot .logo{font-size:1.4rem}
 .foot p{margin:0; color:var(--muted); font-size:.88rem; max-width:62ch}
 
+/* Mobile: compact hero, swipeable publisher row, details open as a bottom sheet */
 @media (max-width:760px){
-  .hero-in{grid-template-columns:1fr; padding-block:32px 40px}
-  .burst-box{width:min(100%,240px)}
-  .sheet{grid-template-columns:1fr}
-  .m-cover{width:min(100%,220px); margin-inline:auto; padding:20px 20px 0}
+  .hero-in{grid-template-columns:1fr; padding-block:28px 36px}
+  .burst-box{width:min(100%,220px)}
+  .m-cover{width:min(100%,200px); margin-inline:auto; padding:20px 20px 0}
   .nav-link{display:none}
+  .logo{font-size:1.6rem}
+  .sort,.fav-toggle{flex:1 1 140px}
+  .overlay{place-items:end center; padding-bottom:0}
+  .sheet{grid-template-columns:1fr; border-radius:18px 18px 0 0; max-height:90%; animation:sheetUp .35s ease}
 }
+/* Desktop: roomy hero, all publishers in one row with descriptions */
+@media (min-width:900px){
+  .hero-in{padding-block:64px 72px; gap:48px}
+  .burst-box{width:min(100%,360px)}
+  .pubs{display:grid; grid-template-columns:repeat(6,minmax(0,1fr)); overflow:visible; padding:0; margin:0 0 30px; gap:16px}
+  .pub-btn{min-width:0}
+  .pub-desc{display:block}
+  #library{padding-block:60px 24px}
+}
+@keyframes sheetUp{from{transform:translateY(100%)} to{transform:none}}
+
+/* Comic wipe transition and sound button */
+.sound-btn.off{opacity:.55; text-decoration:line-through; text-decoration-thickness:3px}
+.wipe{position:fixed; inset:0; z-index:60; pointer-events:none; visibility:hidden; display:grid; place-items:center; overflow:hidden}
+.wipe.go{visibility:visible}
+.wipe::before{
+  content:""; position:absolute; top:0; bottom:0; left:-25%; right:-25%;
+  background-color:var(--wc,#ffd60a); background-image:radial-gradient(rgba(20,20,28,.22) 18%,transparent 20%); background-size:16px 16px;
+  border-inline:8px solid #14141c; transform:translateX(120%) skewX(-12deg);
+}
+.wipe.go::before{animation:wipePanel .72s cubic-bezier(.6,0,.3,1) both}
+.wipe-word{
+  position:relative; font-family:var(--f-display); font-size:clamp(4.5rem,22vw,10rem); line-height:1; color:#fff;
+  -webkit-text-stroke:7px #14141c; paint-order:stroke fill; text-shadow:8px 8px 0 #14141c; opacity:0;
+}
+.wipe.go .wipe-word{animation:wipeWord .72s ease both}
+.overlay{overflow:hidden}
+.overlay::before{
+  content:""; position:absolute; inset:-60%; pointer-events:none;
+  background:repeating-conic-gradient(rgba(255,214,10,.14) 0 4deg, transparent 4deg 10deg); animation:spin 60s linear infinite;
+}
+.sheet{z-index:1}
+@keyframes wipePanel{
+  0%{transform:translateX(120%) skewX(-12deg)}
+  40%,60%{transform:translateX(0) skewX(-12deg)}
+  100%{transform:translateX(-120%) skewX(-12deg)}
+}
+@keyframes wipeWord{
+  0%,30%{opacity:0; transform:scale(.3) rotate(-14deg)}
+  45%{opacity:1; transform:scale(1.25) rotate(-8deg)}
+  60%{opacity:1; transform:scale(1) rotate(-8deg)}
+  75%,100%{opacity:0; transform:scale(1.6) rotate(-8deg)}
+}
+@media (prefers-reduced-motion:reduce){.wipe{display:none !important}}
+
+/* Effects canvas, views, tab bar */
+.fx{position:fixed; inset:0; width:100%; height:100%; z-index:70; pointer-events:none}
+button.nav-link{background:none; border:0; cursor:pointer; font:inherit; font-weight:700; color:var(--ink)}
+.nav-link[aria-current="page"]{box-shadow:inset 0 -6px 0 var(--yellow)}
+button.btn{font:inherit; font-weight:700; cursor:pointer}
+.btn-alt{background:#fff; color:#14141c; box-shadow:5px 5px 0 #14141c}
+.btn-alt:hover{box-shadow:7px 7px 0 #14141c}
+.btn-alt:active{box-shadow:1px 1px 0 #14141c}
+.cta{display:flex; flex-wrap:wrap; gap:12px}
+.fx-select{flex:0 1 165px}
+.tabbar{display:none}
+@media (max-width:760px){
+  .tabbar{
+    position:fixed; z-index:25; left:0; right:0; bottom:0; display:flex; gap:10px; background:var(--panel); border-top:3px solid var(--line);
+    padding:8px var(--gr) max(8px,env(safe-area-inset-bottom,0px)) var(--gl);
+  }
+  .tab{
+    flex:1; border:3px solid var(--line); border-radius:10px; background:var(--panel); color:var(--ink); font:inherit; font-weight:700;
+    padding:.4em; cursor:pointer; box-shadow:3px 3px 0 var(--line); transition:transform .15s, box-shadow .15s, background-color .2s;
+  }
+  .tab[aria-current="page"]{background:var(--yellow); color:#14141c; transform:translate(3px,3px); box-shadow:0 0 0 var(--line)}
+  body{padding-bottom:76px}
+  .fx-select{flex:1 1 140px}
+}
+
+/* My library: upload and cards */
+#vMine{padding-block:44px 24px}
+.note{
+  background:var(--panel); border:3px solid var(--line); border-radius:12px; padding:12px 14px; margin:0 0 20px;
+  box-shadow:4px 4px 0 var(--line); font-size:.92rem;
+}
+.drop{
+  border:3px dashed var(--line); border-radius:16px; padding:26px 16px; text-align:center; background:var(--panel);
+  transition:background-color .2s, transform .2s, color .2s;
+}
+.drop.over{background:var(--yellow); color:#14141c; transform:scale(1.02)}
+.drop b{display:block; font-family:var(--f-display); font-weight:400; font-size:1.6rem; line-height:1.3}
+.drop small{display:block; margin-top:4px; opacity:.75}
+.drop-actions{display:flex; flex-wrap:wrap; gap:12px; justify-content:center; align-items:center; margin-top:16px}
+.drop-actions .field{flex:1 1 200px; max-width:320px}
+.status{min-height:1.7em; margin:14px 0 0; font-weight:700; overflow-wrap:anywhere}
+.status.err{color:var(--marvel)}
+.upc img{position:absolute; inset:0; width:100%; height:100%; object-fit:cover}
+.upc .ctitle{direction:rtl; unicode-bidi:plaintext; text-transform:none; font-size:1.05rem; line-height:1.25}
+.del{font-size:1.3rem; line-height:1; color:var(--ink)}
+.del.arm{width:auto; padding:0 12px; border-radius:20px; background:var(--marvel); color:#fff; font-size:.85rem; font-weight:700}
+
+/* Reader */
+.reader{position:fixed; inset:0; z-index:52; background:#0b0b12; color:#f3f3fb; animation:fade .25s}
+.r-stage{
+  position:absolute; inset:0; overflow:auto; display:grid; place-items:center; background:#0b0b12;
+  touch-action:pan-y pinch-zoom; -webkit-overflow-scrolling:touch;
+}
+.r-stage img{
+  display:block; max-width:100%; max-height:100vh; max-height:100dvh; width:auto; height:auto;
+  user-select:none; -webkit-user-drag:none;
+}
+#rImg:not([src]){display:none}
+.reader.fit-width .r-stage{place-items:start center}
+.reader.fit-width .r-stage img{width:100%; max-width:min(100%,1100px); max-height:none}
+#rImg.pg-in{animation:pgIn .3s cubic-bezier(.2,.9,.3,1.1)}
+.r-load{position:absolute; inset:0; display:grid; place-items:center; font-family:var(--f-display); font-size:2rem; pointer-events:none}
+.r-bar{
+  position:absolute; left:0; right:0; z-index:3; background:rgba(11,11,18,.92); transition:transform .25s;
+  display:flex; flex-wrap:wrap; align-items:center; gap:8px 10px;
+}
+.r-bar.top{top:0; border-bottom:3px solid #f3f3fb; padding:max(8px,env(safe-area-inset-top,0px)) var(--gr) 8px var(--gl)}
+.r-bar.bottom{bottom:0; border-top:3px solid #f3f3fb; padding:10px var(--gr) max(12px,env(safe-area-inset-bottom,0px)) var(--gl)}
+.reader.chrome-off .r-bar.top{transform:translateY(-110%)}
+.reader.chrome-off .r-bar.bottom{transform:translateY(110%)}
+.r-title{flex:1 1 0; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; font-weight:700}
+.r-count{font-family:var(--f-comic); font-size:1.15rem; letter-spacing:0}
+.r-tools{display:flex; flex-wrap:wrap; gap:8px; flex-basis:100%}
+.r-btn{
+  border:3px solid #f3f3fb; background:transparent; color:#f3f3fb; border-radius:10px; padding:.15em .7em; cursor:pointer;
+  font:inherit; font-weight:700; transition:background-color .15s, color .15s;
+}
+.r-btn:hover{background:#ffd60a; color:#14141c; border-color:#ffd60a}
+.r-btn.off{opacity:.55; text-decoration:line-through}
+.r-bar.bottom input[type=range]{flex:1; accent-color:#ffd60a; height:28px}
+@keyframes pgIn{from{opacity:.15; transform:translateX(var(--dx,0px)) scale(.98)} to{opacity:1; transform:none}}
 
 @keyframes slam{from{opacity:0; transform:scale(1.4) rotate(-3deg)} to{opacity:1; transform:none}}
 @keyframes rise{from{opacity:0; transform:translateY(16px)} to{opacity:1; transform:none}}
@@ -264,24 +403,29 @@ button,input,select{font:inherit;color:inherit}
 }
 </style>
 
+</head>
+<body>
 <div dir="rtl" lang="ar">
 <header class="site-head">
   <div class="wrap head-in">
     <a class="logo" href="#top">كومك لاب</a>
     <div class="head-actions">
-      <a class="nav-link" href="#library">المكتبة</a>
+      <button class="nav-link" type="button" data-view="catalog" aria-current="page">الكتالوج</button>
+      <button class="nav-link" type="button" data-view="mine">مكتبتي</button>
+      <button class="theme-btn sound-btn" id="soundBtn" type="button" aria-pressed="true" aria-label="إيقاف المؤثرات الصوتية">صوت</button>
       <button class="theme-btn" id="themeBtn" type="button" aria-label="تبديل المظهر">ليلي</button>
     </div>
   </div>
 </header>
 
 <main id="top">
+  <div id="vCatalog">
   <section class="hero">
     <div class="wrap hero-in">
       <div>
         <h1>مكتبة كومكس <mark>مرتبة حسب الشركة</mark></h1>
         <p>اختر الناشر، تصفّح العناوين، واحفظ ما يعجبك في المفضلة.</p>
-        <a class="btn" href="#library">تصفّح المكتبة</a>
+        <div class="cta"><a class="btn" href="#library">تصفّح المكتبة</a><button class="btn btn-alt" type="button" data-view="mine">ارفع كومكسك</button></div>
       </div>
       <div class="burst-box">
         <div class="bubble" id="bubble">عناوين بانتظارك</div>
@@ -300,7 +444,7 @@ button,input,select{font:inherit;color:inherit}
 
   <section id="library" class="wrap">
     <h2 class="section-title">اختر الناشر</h2>
-    <p class="section-sub">اضغط على شركة لعرض عناويناها فقط، أو اعرض الكل.</p>
+    <p class="section-sub">اضغط على شركة لعرض عناوينها فقط، أو اعرض الكل.</p>
     <div class="pubs" id="pubs"></div>
 
     <div class="toolbar">
@@ -312,10 +456,30 @@ button,input,select{font:inherit;color:inherit}
         <option value="az">حسب الاسم</option>
       </select>
       <button class="field fav-toggle" id="favOnly" type="button" aria-pressed="false">المفضلة فقط</button>
+      <select class="field fx-select" aria-label="مؤثر الانتقال"></select>
     </div>
     <p class="count" id="count" aria-live="polite"></p>
     <div class="grid" id="grid"></div>
     <div class="empty" id="empty"><b>لا توجد نتائج</b>جرّب كلمة أخرى أو اختر ناشراً مختلفاً.</div>
+  </section>
+  </div>
+
+  <section id="vMine" class="wrap" hidden>
+    <h2 class="section-title">مكتبتي</h2>
+    <p class="section-sub">ارفع كومكساتك واقرأها هنا بوضع القراءة الكامل.</p>
+    <p class="note">الملفات تُحفظ داخل متصفحك على هذا الجهاز فقط. لا تُرفع إلى أي سيرفر ولا يراها أي زائر آخر. ارفع كومكساً تملكه أو يحق لك قراءته.</p>
+    <div class="drop" id="drop">
+      <b>اسحب الملفات هنا</b>
+      <small>CBZ وPDF وصور JPG وPNG وWebP. ملفات CBR تحتاج تحويلاً إلى CBZ أولاً.</small>
+      <div class="drop-actions">
+        <input class="field" id="upName" type="text" placeholder="اسم الكومك (اختياري)" aria-label="اسم الكومك">
+        <button class="btn" id="pick" type="button">اختر ملفات</button>
+        <input id="fileIn" type="file" multiple hidden>
+      </div>
+      <p class="status" id="upStatus" aria-live="polite"></p>
+    </div>
+    <div class="grid" id="mineGrid" style="margin-top:28px"></div>
+    <div class="empty show" id="mineEmpty"><b>لا توجد كومكسات بعد</b>ارفع أول ملف من الأعلى وسيظهر هنا.</div>
   </section>
 </main>
 
@@ -326,6 +490,34 @@ button,input,select{font:inherit;color:inherit}
   </div>
 </footer>
 
+<nav class="tabbar" aria-label="التنقل">
+  <button type="button" class="tab" data-view="catalog" aria-current="page">الكتالوج</button>
+  <button type="button" class="tab" data-view="mine">مكتبتي</button>
+</nav>
+
+<div class="reader" id="reader" hidden role="dialog" aria-modal="true" aria-label="قارئ الكومكس">
+  <div class="r-stage" id="rStage">
+    <img id="rImg" alt="صفحة الكومك">
+    <div class="r-load" id="rLoad" hidden>جارٍ التحميل…</div>
+  </div>
+  <div class="r-bar top">
+    <button class="r-btn" id="rClose" type="button" aria-label="إغلاق القارئ">×</button>
+    <span class="r-title" id="rTitle"></span>
+    <span class="r-count" id="rCount" lang="en"></span>
+    <div class="r-tools">
+      <button class="r-btn" id="rDir" type="button"></button>
+      <button class="r-btn" id="rFit" type="button"></button>
+      <button class="r-btn" id="rTurn" type="button" aria-pressed="true">مؤثر القلب</button>
+      <select class="field fx-select" aria-label="مؤثر الانتقال"></select>
+    </div>
+  </div>
+  <div class="r-bar bottom">
+    <input type="range" id="rSlider" min="1" max="1" value="1" aria-label="الانتقال إلى صفحة">
+  </div>
+</div>
+
+<canvas class="fx" id="fx" hidden></canvas>
+<div class="wipe" id="wipe" aria-hidden="true"><span class="wipe-word" id="wipeWord"></span></div>
 <div class="overlay" id="ov" hidden>
   <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="mTitle">
     <button class="close" id="close" type="button" aria-label="إغلاق">×</button>
@@ -396,6 +588,241 @@ button,input,select{font:inherit;color:inherit}
 
   var $=function(id){return document.getElementById(id)};
   var grid=$('grid'), pubsEl=$('pubs'), countEl=$('count'), emptyEl=$('empty');
+
+  /* Sound effects: synthesized with Web Audio, no audio files */
+  var AC=null, soundOn=true;
+  try{if(localStorage.getItem('comiclab-sound')==='off') soundOn=false}catch(e){}
+  function ctx(){
+    if(!AC){var C=window.AudioContext||window.webkitAudioContext; if(!C) return null; AC=new C();}
+    if(AC.state==='suspended') AC.resume();
+    return AC;
+  }
+  function tone(f,d,type,v,to,delay){
+    var c=AC,t=c.currentTime+(delay||0),o=c.createOscillator(),g=c.createGain();
+    o.type=type; o.frequency.setValueAtTime(f,t);
+    if(to) o.frequency.exponentialRampToValueAtTime(to,t+d);
+    g.gain.setValueAtTime(v,t); g.gain.exponentialRampToValueAtTime(.0001,t+d);
+    o.connect(g); g.connect(c.destination); o.start(t); o.stop(t+d+.02);
+  }
+  function noise(d,v,f1,f2,delay){
+    var c=AC,t=c.currentTime+(delay||0),n=Math.floor(c.sampleRate*d),b=c.createBuffer(1,n,c.sampleRate),a=b.getChannelData(0);
+    for(var i=0;i<n;i++) a[i]=Math.random()*2-1;
+    var s=c.createBufferSource(); s.buffer=b;
+    var f=c.createBiquadFilter(); f.type='bandpass'; f.Q.value=1.2;
+    f.frequency.setValueAtTime(f1,t); f.frequency.exponentialRampToValueAtTime(f2,t+d);
+    var g=c.createGain(); g.gain.setValueAtTime(v,t); g.gain.exponentialRampToValueAtTime(.0001,t+d);
+    s.connect(f); f.connect(g); g.connect(c.destination); s.start(t);
+  }
+  var SFX={
+    tap:function(){tone(520,.07,'square',.05,780)},
+    pow:function(){noise(.3,.25,2400,300); tone(160,.32,'sine',.35,45)},
+    whoosh:function(){noise(.42,.13,300,3200)},
+    fav:function(){tone(660,.09,'triangle',.12); tone(990,.15,'triangle',.12,null,.08)},
+    unfav:function(){tone(420,.14,'triangle',.1,240)},
+    open:function(){noise(.2,.1,800,2600); tone(300,.2,'square',.05,620)},
+    close:function(){noise(.2,.08,2600,500)},
+    thwip:function(){noise(.16,.16,3800,500); tone(1900,.11,'sine',.07,620); tone(240,.05,'square',.04,120,.17)},
+    thunder:function(){noise(.3,.05,6000,2000); noise(.09,.28,5200,1200,.3); noise(.7,.3,1800,90,.35); tone(90,.9,'sine',.38,32,.38)},
+    charge:function(){tone(220,.5,'sawtooth',.06,1400); tone(110,.5,'sine',.08,700); noise(.4,.3,3500,200,.5); tone(210,.45,'sine',.36,40,.5)},
+    zap:function(){noise(.18,.14,5200,800); tone(880,.14,'sawtooth',.04,180)}
+  };
+  function play(n){
+    if(!soundOn) return;
+    try{ if(ctx()) SFX[n](); }catch(e){}
+  }
+
+  /* Comic wipe transition: a halftone panel sweeps across with a sound word */
+  var wipeEl=$('wipe'), wipeWord=$('wipeWord'), wipeBusy=false;
+  var reduceMotion=window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var WORDS=['بووم!','باو!','زاب!','ووش!','كراك!','تاك!'];
+  function classicWipe(color,fn){
+    if(reduceMotion||wipeBusy){fn(); return}
+    wipeBusy=true;
+    wipeWord.textContent=WORDS[Math.floor(Math.random()*WORDS.length)];
+    wipeEl.style.setProperty('--wc',color||'#ffd60a');
+    wipeEl.classList.remove('go'); void wipeEl.offsetWidth; wipeEl.classList.add('go');
+    play('whoosh');
+    setTimeout(function(){play('pow'); fn()},310);
+    setTimeout(function(){wipeEl.classList.remove('go'); wipeBusy=false},740);
+  }
+
+  /* Comic-hero transition effects drawn on a canvas */
+  var fxEl=$('fx'), fxc=fxEl.getContext('2d'), fxBusy=false;
+  var FX_LIST=[['random','عشوائي'],['classic','كلاسيكي'],['web','شبكة العنكبوت'],['thunder','صاعقة الرعد'],['repulsor','طاقة الدرع'],['smash','ضربة العملاق']];
+  var fxChoice='random';
+  try{var sf=localStorage.getItem('comiclab-fx'); if(sf&&FX_LIST.some(function(x){return x[0]===sf})) fxChoice=sf}catch(e){}
+  var fxSelects=document.querySelectorAll('.fx-select');
+  Array.prototype.forEach.call(fxSelects,function(s){
+    s.innerHTML=FX_LIST.map(function(x){return '<option value="'+x[0]+'">'+x[1]+'</option>'}).join('');
+    s.value=fxChoice;
+    s.addEventListener('change',function(){
+      fxChoice=s.value; try{localStorage.setItem('comiclab-fx',fxChoice)}catch(e){}
+      Array.prototype.forEach.call(fxSelects,function(o){o.value=fxChoice});
+      play('tap');
+    });
+  });
+  function rnd(a,b){return a+Math.random()*(b-a)}
+  function cover(p){return p<.4?p/.4:(p<.58?1:Math.max(0,1-(p-.58)/.42))}
+  function bigText(c,txt,x,y,size,rot,fill,p){
+    var sc=.35+.65*Math.min(1,p*3.4);
+    c.save(); c.translate(x,y); c.rotate(rot); c.scale(sc,sc);
+    c.font='400 '+size+'px Bangers,Lalezar,Impact,sans-serif'; c.direction='ltr'; c.textAlign='center'; c.textBaseline='middle'; c.lineJoin='round';
+    c.lineWidth=size/6; c.strokeStyle='#14141c'; c.fillStyle='#14141c';
+    c.strokeText(txt,size/16,size/16); c.fillText(txt,size/16,size/16);
+    c.strokeText(txt,0,0); c.fillStyle=fill; c.fillText(txt,0,0); c.restore();
+  }
+  function bolt(x0,y0,x1,y1,jag,out){
+    var pts=[[x0,y0]], n=Math.max(6,Math.round(Math.hypot(x1-x0,y1-y0)/38));
+    for(var i=1;i<n;i++){var t=i/n; pts.push([x0+(x1-x0)*t+rnd(-jag,jag), y0+(y1-y0)*t+rnd(-jag*.4,jag*.4)])}
+    pts.push([x1,y1]); out.push(pts); return pts;
+  }
+  function strokePts(c,pts){c.beginPath(); pts.forEach(function(q,i){i?c.lineTo(q[0],q[1]):c.moveTo(q[0],q[1])}); c.stroke()}
+  function jaggedFrom(cx,cy,ang,len,out){
+    var pts=[[cx,cy]], steps=Math.round(len/30), a=ang, x=cx, y=cy;
+    for(var i=0;i<steps;i++){a+=rnd(-.35,.35); x+=Math.cos(a)*30; y+=Math.sin(a)*30; pts.push([x,y])}
+    out.push(pts);
+  }
+
+  var FX={
+    web:{dur:1050,mid:.47,snd:'thwip',snd2:'pow',
+      init:function(W,H,s){
+        s.o={x:W*.88,y:H*.9}; s.t={x:W*.5,y:H*.46}; s.n=14; s.ang=[];
+        for(var i=0;i<s.n;i++) s.ang.push(i/s.n*Math.PI*2+rnd(-.12,.12));
+        s.R=Math.hypot(W,H)*.7;
+      },
+      draw:function(c,p,W,H,s){
+        c.fillStyle='rgba(8,8,18,'+(cover(p)*.9)+')'; c.fillRect(0,0,W,H);
+        c.lineCap='round'; c.strokeStyle='#fff'; c.shadowColor='#bfe3ff'; c.shadowBlur=14;
+        if(p<.24){
+          var k=p/.24, hx=s.o.x+(s.t.x-s.o.x)*k, hy=s.o.y+(s.t.y-s.o.y)*k;
+          c.lineWidth=4; c.beginPath(); c.moveTo(s.o.x,s.o.y); c.lineTo(hx,hy); c.stroke();
+          c.beginPath(); c.arc(hx,hy,7,0,7); c.fillStyle='#fff'; c.fill();
+        }
+        if(p>=.2){
+          var g=Math.min(1,(p-.2)/.32), R=s.R*g, cx=s.t.x, cy=s.t.y, i, r;
+          c.globalAlpha=p>.7?Math.max(0,1-(p-.7)/.3):1;
+          c.lineWidth=2.4;
+          for(i=0;i<s.n;i++){c.beginPath(); c.moveTo(cx,cy); c.lineTo(cx+Math.cos(s.ang[i])*R,cy+Math.sin(s.ang[i])*R); c.stroke()}
+          c.lineWidth=1.8;
+          for(r=1;r<=7;r++){
+            var rr=s.R*Math.pow(r/7,1.15); if(rr>R) break;
+            c.beginPath();
+            for(i=0;i<s.n;i++){
+              var a0=s.ang[i], a1=s.ang[(i+1)%s.n]+(i+1===s.n?Math.PI*2:0), am=(a0+a1)/2, pull=rr*.82;
+              if(i===0) c.moveTo(cx+Math.cos(a0)*rr,cy+Math.sin(a0)*rr);
+              c.quadraticCurveTo(cx+Math.cos(am)*pull,cy+Math.sin(am)*pull,cx+Math.cos(a1)*rr,cy+Math.sin(a1)*rr);
+            }
+            c.stroke();
+          }
+          c.globalAlpha=1;
+        }
+        c.shadowBlur=0;
+        if(p>.18&&p<.78) bigText(c,'THWIP!',W*.5,H*.46,Math.min(W*.2,190),-.14,'#fff',(p-.18)/.6);
+      }},
+    thunder:{dur:1150,mid:.45,snd:'thunder',snd2:'zap',
+      init:function(W,H,s){
+        s.times=[.1,.24,.38]; s.bolts=[];
+        s.times.forEach(function(){
+          var out=[], x=rnd(W*.2,W*.8), main=bolt(x,0,x+rnd(-90,90),H*rnd(.65,1),48,out);
+          for(var b=0;b<3;b++){var q=main[Math.floor(rnd(2,main.length-2))]; bolt(q[0],q[1],q[0]+rnd(-160,160),q[1]+rnd(80,220),28,out)}
+          s.bolts.push(out);
+        });
+      },
+      draw:function(c,p,W,H,s){
+        c.save();
+        var shake=0; s.times.forEach(function(t){if(p>t&&p<t+.1) shake=9});
+        if(shake) c.translate(rnd(-shake,shake),rnd(-shake,shake));
+        c.fillStyle='rgba(10,14,44,'+(cover(p)*.92)+')'; c.fillRect(-20,-20,W+40,H+40);
+        c.lineCap='round'; c.lineJoin='round'; c.shadowColor='#7fc4ff'; c.shadowBlur=26;
+        s.times.forEach(function(t,i){
+          if(p>t&&p<t+.14){
+            var fl=Math.random()<.8?1:.4;
+            s.bolts[i].forEach(function(pts,j){
+              c.strokeStyle='rgba(160,210,255,'+(.55*fl)+')'; c.lineWidth=j?6:12; strokePts(c,pts);
+              c.strokeStyle='rgba(255,255,255,'+fl+')'; c.lineWidth=j?2:5; strokePts(c,pts);
+            });
+          }
+        });
+        c.shadowBlur=0;
+        s.times.forEach(function(t){
+          if(p>t&&p<t+.05){c.fillStyle='rgba(255,255,255,'+(.85*(1-(p-t)/.05))+')'; c.fillRect(-20,-20,W+40,H+40)}
+        });
+        c.restore();
+        if(p>.14&&p<.8) bigText(c,'KRAKOOM!',W*.5,H*.5,Math.min(W*.14,170),-.09,'#ffe14a',(p-.14)/.6);
+      }},
+    repulsor:{dur:1050,mid:.5,snd:'charge',snd2:'zap',
+      init:function(){},
+      draw:function(c,p,W,H){
+        var cx=W*.5, cy=H*.5, i;
+        c.fillStyle='rgba(4,12,26,'+(cover(p)*.9)+')'; c.fillRect(0,0,W,H);
+        c.globalCompositeOperation='lighter';
+        if(p<.38){
+          var k=p/.38, r=18+k*70+Math.sin(p*80)*3, gr=c.createRadialGradient(cx,cy,0,cx,cy,r*2.4);
+          gr.addColorStop(0,'rgba(255,255,255,1)'); gr.addColorStop(.35,'rgba(110,235,255,.85)'); gr.addColorStop(1,'rgba(0,160,255,0)');
+          c.fillStyle=gr; c.beginPath(); c.arc(cx,cy,r*2.4,0,7); c.fill();
+          c.strokeStyle='rgba(120,235,255,'+(.8*k)+')'; c.lineWidth=3;
+          for(i=0;i<3;i++){c.beginPath(); c.arc(cx,cy,(1-((k*1.4+i/3)%1))*Math.max(W,H)*.45,0,7); c.stroke()}
+        } else {
+          var b=(p-.38)/.62, bh=Math.max(0,150*(1-b)), a=Math.max(0,1-b*1.15);
+          var lg=c.createLinearGradient(0,cy-bh,0,cy+bh);
+          lg.addColorStop(0,'rgba(0,170,255,0)'); lg.addColorStop(.35,'rgba(80,220,255,'+a+')'); lg.addColorStop(.5,'rgba(255,255,255,'+a+')'); lg.addColorStop(.65,'rgba(80,220,255,'+a+')'); lg.addColorStop(1,'rgba(0,170,255,0)');
+          c.fillStyle=lg; c.fillRect(0,cy-bh,W,bh*2);
+          c.lineWidth=8*(1-b)+1;
+          for(i=0;i<3;i++){c.strokeStyle='rgba(120,235,255,'+(a*(1-i*.25))+')'; c.beginPath(); c.arc(cx,cy,b*Math.max(W,H)*(.5+i*.12),0,7); c.stroke()}
+        }
+        c.globalCompositeOperation='source-over';
+        if(p>.3&&p<.85) bigText(c,'ZZZAP!',cx,cy,Math.min(W*.2,190),.07,'#ffd84a',(p-.3)/.5);
+      }},
+    smash:{dur:950,mid:.4,snd:'pow',snd2:'zap',
+      init:function(W,H,s){
+        s.cx=W*.5; s.cy=H*.5; s.cr=[];
+        for(var i=0;i<16;i++) jaggedFrom(s.cx,s.cy,i/16*Math.PI*2+rnd(-.2,.2),Math.hypot(W,H)*rnd(.28,.55),s.cr);
+      },
+      draw:function(c,p,W,H,s){
+        c.save();
+        var sh=p<.5?Math.max(0,12*(1-p/.5)):0; if(sh) c.translate(rnd(-sh,sh),rnd(-sh,sh));
+        c.fillStyle='rgba(8,30,12,'+(cover(p)*.9)+')'; c.fillRect(-20,-20,W+40,H+40);
+        if(p<.22){c.fillStyle='rgba(150,255,90,'+(.8*(1-p/.22))+')'; c.fillRect(-20,-20,W+40,H+40)}
+        var g=Math.min(1,p/.28);
+        c.lineCap='round'; c.lineJoin='round';
+        s.cr.forEach(function(pts){
+          var m=Math.max(2,Math.round(pts.length*g)), sub=pts.slice(0,m);
+          c.strokeStyle='#14141c'; c.lineWidth=11; strokePts(c,sub);
+          c.strokeStyle='#d8ffb8'; c.lineWidth=3.5; strokePts(c,sub);
+        });
+        if(p>.04){
+          var sw=(p-.04)*Math.max(W,H)*1.4; c.strokeStyle='rgba(160,255,100,'+Math.max(0,.9-p)+')'; c.lineWidth=14*(1-p);
+          c.beginPath(); c.arc(s.cx,s.cy,sw,0,7); c.stroke();
+        }
+        c.restore();
+        if(p>.08&&p<.8) bigText(c,'SMASH!',s.cx,s.cy,Math.min(W*.21,200),-.1,'#8dff3a',(p-.08)/.55);
+      }}
+  };
+  var FX_NAMES=['classic','web','thunder','repulsor','smash'];
+  function pickFx(){return fxChoice==='random'?FX_NAMES[Math.floor(Math.random()*FX_NAMES.length)]:fxChoice}
+  function runFx(name,fn){
+    var E=FX[name], dpr=Math.min(window.devicePixelRatio||1,2), W=window.innerWidth, H=window.innerHeight;
+    fxBusy=true; fxEl.width=Math.round(W*dpr); fxEl.height=Math.round(H*dpr); fxc.setTransform(dpr,0,0,dpr,0,0);
+    fxEl.hidden=false;
+    var st={}, t0=performance.now(), midDone=false, ended=false;
+    E.init(W,H,st); play(E.snd);
+    function doMid(){if(midDone) return; midDone=true; play(E.snd2); fn()}
+    function end(){if(ended) return; ended=true; doMid(); fxc.clearRect(0,0,W,H); fxEl.hidden=true; fxBusy=false}
+    setTimeout(doMid,E.dur*E.mid+350); setTimeout(end,E.dur+500);
+    (function frame(now){
+      if(ended) return;
+      var p=Math.min(1,Math.max(0,(now-t0)/E.dur));
+      fxc.clearRect(0,0,W,H); E.draw(fxc,p,W,H,st);
+      if(p>=E.mid) doMid();
+      if(p<1) requestAnimationFrame(frame); else end();
+    })(t0);
+  }
+  function transition(color,fn){
+    if(reduceMotion||fxBusy||wipeBusy){fn(); return}
+    var n=pickFx();
+    if(n==='classic'||!FX[n]) classicWipe(color,fn); else runFx(n,fn);
+  }
+  var FLIP_SND={web:'thwip',thunder:'zap',repulsor:'zap',smash:'tap',classic:'whoosh',random:'whoosh'};
 
   /* Hero burst and bubble */
   (function(){
@@ -479,17 +906,20 @@ button,input,select{font:inherit;color:inherit}
   /* Events */
   pubsEl.addEventListener('click',function(e){
     var b=e.target.closest('.pub-btn'); if(!b) return;
-    state.pub=b.getAttribute('data-pub'); renderPubs(); render();
+    var k=b.getAttribute('data-pub');
+    if(k===state.pub){play('tap'); return}
+    transition(k==='all'?'#ffd60a':PUBS[k].c,function(){state.pub=k; renderPubs(); render()});
   });
   $('q').addEventListener('input',function(e){state.q=e.target.value; render()});
-  $('sort').addEventListener('change',function(e){state.sort=e.target.value; render()});
+  $('sort').addEventListener('change',function(e){play('tap'); state.sort=e.target.value; render()});
   $('favOnly').addEventListener('click',function(e){
-    state.fav=!state.fav; e.currentTarget.setAttribute('aria-pressed',state.fav); render();
+    play('tap'); state.fav=!state.fav; e.currentTarget.setAttribute('aria-pressed',state.fav); render();
   });
 
   function toggleFav(id){
     if(favs[id]) delete favs[id]; else favs[id]=true;
     saveFavs();
+    play(favs[id]?'fav':'unfav');
   }
   grid.addEventListener('click',function(e){
     var f=e.target.closest('.fav');
@@ -513,7 +943,7 @@ button,input,select{font:inherit;color:inherit}
     $('mList').innerHTML='<dt>سنة الإصدار</dt><dd lang="en">'+c.y+'</dd><dt>المؤلفون</dt><dd dir="ltr" lang="en" style="text-align:start;letter-spacing:0">'+c.by+'</dd>';
     $('mDesc').textContent=c.d;
     syncModalFav();
-    ov.hidden=false; document.body.style.overflow='hidden';
+    ov.hidden=false; document.body.style.overflow='hidden'; play('open');
     $('close').focus();
   }
   function syncModalFav(){
@@ -521,7 +951,7 @@ button,input,select{font:inherit;color:inherit}
     b.setAttribute('aria-pressed',on); b.textContent=on?'في المفضلة':'أضف إلى المفضلة';
   }
   function closeModal(){
-    ov.hidden=true; document.body.style.overflow='';
+    ov.hidden=true; document.body.style.overflow=''; play('close');
     if(lastFocus && document.body.contains(lastFocus)) lastFocus.focus();
   }
   $('mFav').addEventListener('click',function(){toggleFav(curId); syncModalFav(); render()});
@@ -538,6 +968,7 @@ button,input,select{font:inherit;color:inherit}
   function syncThemeBtn(){$('themeBtn').textContent=isDark()?'نهاري':'ليلي'}
   try{var saved=localStorage.getItem('comiclab-theme'); if(saved==='dark'||saved==='light') root.setAttribute('data-theme',saved)}catch(e){}
   $('themeBtn').addEventListener('click',function(){
+    play('tap');
     var next=isDark()?'light':'dark';
     root.setAttribute('data-theme',next);
     try{localStorage.setItem('comiclab-theme',next)}catch(e){}
@@ -545,6 +976,298 @@ button,input,select{font:inherit;color:inherit}
   });
   syncThemeBtn();
 
+  function syncSound(){
+    var b=$('soundBtn'); b.setAttribute('aria-pressed',soundOn); b.classList.toggle('off',!soundOn);
+    b.setAttribute('aria-label',soundOn?'إيقاف المؤثرات الصوتية':'تشغيل المؤثرات الصوتية');
+  }
+  $('soundBtn').addEventListener('click',function(){
+    soundOn=!soundOn;
+    try{localStorage.setItem('comiclab-sound',soundOn?'on':'off')}catch(e){}
+    syncSound(); play('tap');
+  });
+  document.querySelector('.btn').addEventListener('click',function(){play('tap')});
+  syncSound();
+
+  /* Views: catalog and my library */
+  var view='catalog';
+  function setView(v){
+    if(v===view) return;
+    transition('#ffd60a',function(){
+      view=v; $('vCatalog').hidden=v!=='catalog'; $('vMine').hidden=v!=='mine';
+      Array.prototype.forEach.call(document.querySelectorAll('.nav-link[data-view],.tab[data-view]'),function(b){
+        if(b.getAttribute('data-view')===v) b.setAttribute('aria-current','page'); else b.removeAttribute('aria-current');
+      });
+      window.scrollTo(0,0);
+      if(v==='mine') renderMine();
+    });
+  }
+  document.addEventListener('click',function(e){
+    var b=e.target.closest('[data-view]'); if(b) setView(b.getAttribute('data-view'));
+  });
+
+  /* Storage on this device only (IndexedDB) */
+  var dbp=null;
+  function db(){
+    if(dbp) return dbp;
+    dbp=new Promise(function(res,rej){
+      try{
+        var r=indexedDB.open('comiclab',1);
+        r.onupgradeneeded=function(){r.result.createObjectStore('books',{keyPath:'id',autoIncrement:true})};
+        r.onsuccess=function(){res(r.result)}; r.onerror=function(){rej(r.error)};
+      }catch(err){rej(err)}
+    });
+    return dbp;
+  }
+  function tx(mode,fn){
+    return db().then(function(d){
+      return new Promise(function(res,rej){
+        var t=d.transaction('books',mode), r=fn(t.objectStore('books'));
+        t.oncomplete=function(){res(r&&r.result)}; t.onerror=t.onabort=function(){rej(t.error)};
+      });
+    });
+  }
+  function esc(s){return String(s).replace(/[&<>"']/g,function(m){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]})}
+  function natural(a,b){return a.localeCompare(b,undefined,{numeric:true})}
+
+  /* Libraries load only when a CBZ or PDF is used */
+  var LIBS={
+    jszip:'https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js',
+    pdf:'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js'
+  };
+  var libP={};
+  function lib(k){
+    if(libP[k]) return libP[k];
+    libP[k]=new Promise(function(res,rej){
+      var s=document.createElement('script'); s.src=LIBS[k];
+      s.onload=function(){
+        if(k==='pdf') window.pdfjsLib.GlobalWorkerOptions.workerSrc='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+        res();
+      };
+      s.onerror=function(){libP[k]=null; rej(new Error('تعذّر تحميل أداة القراءة، تأكد من الاتصال بالإنترنت'))};
+      document.head.appendChild(s);
+    });
+    return libP[k];
+  }
+
+  /* Upload */
+  var MIME={jpg:'image/jpeg',jpeg:'image/jpeg',png:'image/png',webp:'image/webp',gif:'image/gif'};
+  function ext(n){var m=/\.([a-z0-9]+)$/i.exec(n); return m?m[1].toLowerCase():''}
+  function baseName(n){return n.replace(/\.[^.]+$/,'')}
+  function isImg(f){return /^image\//.test(f.type)||!!MIME[ext(f.name)]}
+  function isZip(f){return /^(cbz|zip)$/.test(ext(f.name))}
+  function isPdf(f){return f.type==='application/pdf'||ext(f.name)==='pdf'}
+  var upStatus=$('upStatus');
+  function say(t,err){upStatus.textContent=t; upStatus.classList.toggle('err',!!err)}
+
+  function renderPdfPage(doc,n,w){
+    return doc.getPage(n).then(function(page){
+      var v1=page.getViewport({scale:1}), vp=page.getViewport({scale:w/v1.width});
+      var cv=document.createElement('canvas'); cv.width=Math.round(vp.width); cv.height=Math.round(vp.height);
+      return page.render({canvasContext:cv.getContext('2d'),viewport:vp}).promise.then(function(){
+        return new Promise(function(r){cv.toBlob(r,'image/jpeg',.85)});
+      });
+    });
+  }
+  async function bookFromImages(files,name){
+    files=files.slice().sort(function(a,b){return natural(a.name,b.name)});
+    var pages=files.map(function(f){return f.type?f:new Blob([f],{type:MIME[ext(f.name)]||'image/jpeg'})});
+    return {name:name,kind:'img',pages:pages,count:pages.length,cover:pages[0],added:Date.now()};
+  }
+  async function bookFromZip(file,name){
+    await lib('jszip');
+    var z=await JSZip.loadAsync(file);
+    var names=Object.keys(z.files).filter(function(n){
+      return !z.files[n].dir && MIME[ext(n)] && !/(^|\/)(__MACOSX|\.)/.test(n);
+    }).sort(natural);
+    if(!names.length) throw new Error('لا توجد صور داخل الملف');
+    var pages=[];
+    for(var i=0;i<names.length;i++){
+      say('جارٍ قراءة '+name+': '+(i+1)+' من '+names.length);
+      var b=await z.files[names[i]].async('blob');
+      pages.push(new Blob([b],{type:MIME[ext(names[i])]}));
+    }
+    return {name:name,kind:'img',pages:pages,count:pages.length,cover:pages[0],added:Date.now()};
+  }
+  async function bookFromPdf(file,name){
+    await lib('pdf');
+    var doc=await pdfjsLib.getDocument({data:await file.arrayBuffer()}).promise;
+    var cover=await renderPdfPage(doc,1,420), count=doc.numPages;
+    doc.destroy();
+    return {name:name,kind:'pdf',pdf:file,count:count,cover:cover,added:Date.now()};
+  }
+  async function handleFiles(fl){
+    var list=Array.prototype.slice.call(fl); if(!list.length) return;
+    var typed=$('upName').value.trim(), jobs=[], imgs=list.filter(isImg);
+    if(imgs.length>1) jobs.push({kind:'imgs',files:imgs,name:typed||baseName(imgs[0].name)});
+    else if(imgs.length===1) jobs.push({kind:'imgs',files:imgs,name:typed&&list.length===1?typed:baseName(imgs[0].name)});
+    list.filter(function(f){return !isImg(f)}).forEach(function(f){
+      jobs.push({kind:'file',file:f,name:(typed&&list.length===1)?typed:baseName(f.name)});
+    });
+    var ok=0, bad=[];
+    for(var j=0;j<jobs.length;j++){
+      var job=jobs[j]; say('جارٍ معالجة: '+job.name);
+      try{
+        var book;
+        if(job.kind==='imgs') book=await bookFromImages(job.files,job.name);
+        else if(isZip(job.file)) book=await bookFromZip(job.file,job.name);
+        else if(isPdf(job.file)) book=await bookFromPdf(job.file,job.name);
+        else throw new Error(ext(job.file.name)==='cbr'?'ملفات CBR تحتاج تحويلاً إلى CBZ أولاً':'صيغة غير مدعومة');
+        await tx('readwrite',function(s){return s.add(book)});
+        ok++;
+      }catch(err){bad.push(job.name+': '+(err&&err.message?err.message:'تعذّر الحفظ، قد تكون مساحة المتصفح ممتلئة'))}
+    }
+    $('upName').value='';
+    if(bad.length) say((ok?'تمت إضافة '+ok+'. ':'')+'تعذّر: '+bad.join(' | '),true);
+    else{say('تمت إضافة '+ok+(ok===1?' كومك':' كومكس')); play('fav')}
+    renderMine();
+  }
+  var drop=$('drop'), fileIn=$('fileIn');
+  $('pick').addEventListener('click',function(){play('tap'); fileIn.click()});
+  fileIn.addEventListener('change',function(){var l=Array.prototype.slice.call(fileIn.files); fileIn.value=''; handleFiles(l)});
+  ['dragenter','dragover'].forEach(function(n){drop.addEventListener(n,function(e){e.preventDefault(); drop.classList.add('over')})});
+  ['dragleave','drop'].forEach(function(n){drop.addEventListener(n,function(e){e.preventDefault(); drop.classList.remove('over')})});
+  drop.addEventListener('drop',function(e){handleFiles(e.dataTransfer.files)});
+  window.addEventListener('dragover',function(e){e.preventDefault()});
+  window.addEventListener('drop',function(e){e.preventDefault()});
+
+  /* My library list */
+  var mineList=[], coverUrls=[];
+  function progKey(id){return 'comiclab-prog-'+id}
+  function getProg(id){try{return +localStorage.getItem(progKey(id))||0}catch(e){return 0}}
+  function renderMine(){
+    tx('readonly',function(s){return s.getAll()}).then(function(list){
+      coverUrls.forEach(function(u){URL.revokeObjectURL(u)}); coverUrls=[];
+      mineList=(list||[]).sort(function(a,b){return b.added-a.added});
+      $('mineGrid').innerHTML=mineList.map(function(b,i){
+        var u=URL.createObjectURL(b.cover); coverUrls.push(u);
+        var pr=getProg(b.id), txt=pr>0?'وصلت إلى صفحة '+(pr+1):'لم تبدأ بعد';
+        return '<article class="card" style="--i:'+Math.min(i,12)+'">'
+          +'<button type="button" class="open" data-read="'+b.id+'" aria-label="قراءة '+esc(b.name)+'">'
+          +'<span class="cover upc v'+(b.id%4)+'" style="--c:var(--indie)"><img src="'+u+'" alt=""><span class="ctitle">'+esc(b.name)+'</span></span>'
+          +'<span class="info"><span class="chip ar" style="--c:var(--indie);--on:#fff">'+b.count+' صفحة</span><span class="genre">'+txt+'</span></span></button>'
+          +'<button type="button" class="fav del" data-del="'+b.id+'" aria-label="حذف '+esc(b.name)+'">×</button></article>';
+      }).join('');
+      $('mineEmpty').classList.toggle('show',!mineList.length);
+    }).catch(function(){
+      $('mineEmpty').classList.add('show');
+      say('المتصفح لا يسمح بالحفظ هنا. جرّب فتح الموقع بنافذة عادية غير خاصة.',true);
+    });
+  }
+  $('mineGrid').addEventListener('click',function(e){
+    var d=e.target.closest('[data-del]');
+    if(d){
+      if(!d.classList.contains('arm')){
+        d.classList.add('arm'); d.textContent='تأكيد الحذف'; play('tap');
+        setTimeout(function(){if(d.isConnected){d.classList.remove('arm'); d.textContent='×'}},3000);
+      }else{
+        var id=+d.getAttribute('data-del'); play('unfav');
+        tx('readwrite',function(s){return s.delete(id)}).then(function(){try{localStorage.removeItem(progKey(id))}catch(e){} renderMine()});
+      }
+      return;
+    }
+    var o=e.target.closest('[data-read]'); if(o) openReader(+o.getAttribute('data-read'));
+  });
+
+  /* Reader */
+  var rd=$('reader'), rImg=$('rImg'), rStage=$('rStage'), rSlider=$('rSlider');
+  var R={book:null,i:0,rtl:false,fit:'height',turn:true,pdf:null,cache:{},tok:0,chromeT:0,swiped:false};
+  try{var rp=JSON.parse(localStorage.getItem('comiclab-rd')||'{}'); R.rtl=!!rp.rtl; R.fit=rp.fit==='width'?'width':'height'; R.turn=rp.turn!==false}catch(e){}
+  function saveRd(){try{localStorage.setItem('comiclab-rd',JSON.stringify({rtl:R.rtl,fit:R.fit,turn:R.turn}))}catch(e){}}
+  function syncRd(){
+    $('rDir').textContent=R.rtl?'الاتجاه: يمين إلى يسار':'الاتجاه: يسار إلى يمين';
+    $('rFit').textContent=R.fit==='width'?'ملاءمة العرض':'ملاءمة الارتفاع';
+    $('rTurn').classList.toggle('off',!R.turn); $('rTurn').setAttribute('aria-pressed',R.turn);
+    rd.classList.toggle('fit-width',R.fit==='width');
+    rSlider.style.direction=R.rtl?'rtl':'ltr';
+  }
+  function chromeShow(){
+    rd.classList.remove('chrome-off'); clearTimeout(R.chromeT);
+    R.chromeT=setTimeout(function(){rd.classList.add('chrome-off')},3200);
+  }
+  function pageUrl(i){
+    if(R.cache[i]) return Promise.resolve(R.cache[i]);
+    var p;
+    if(R.book.kind==='img') p=Promise.resolve(R.book.pages[i]);
+    else p=renderPdfPage(R.pdf,i+1,Math.min(1800,Math.max(900,Math.round(window.innerWidth*Math.min(window.devicePixelRatio||1,2)))));
+    return p.then(function(b){
+      var u=URL.createObjectURL(b); R.cache[i]=u;
+      Object.keys(R.cache).forEach(function(k){
+        if(Math.abs(k-i)>3){URL.revokeObjectURL(R.cache[k]); delete R.cache[k]}
+      });
+      return u;
+    });
+  }
+  function showPage(i,dir){
+    var n=R.book.count; i=Math.max(0,Math.min(n-1,i)); R.i=i;
+    var tok=++R.tok; $('rLoad').hidden=false;
+    $('rCount').textContent=(i+1)+' / '+n; rSlider.value=i+1;
+    try{localStorage.setItem(progKey(R.book.id),String(i))}catch(e){}
+    pageUrl(i).then(function(u){
+      if(tok!==R.tok) return;
+      rImg.src=u; $('rLoad').hidden=true; rStage.scrollTo(0,0);
+      if(dir&&R.turn&&!reduceMotion){
+        rImg.style.setProperty('--dx',(dir>0?36:-36)*(R.rtl?-1:1)+'px');
+        rImg.classList.remove('pg-in'); void rImg.offsetWidth; rImg.classList.add('pg-in');
+      }
+      if(i+1<n) pageUrl(i+1).catch(function(){});
+    }).catch(function(){$('rLoad').textContent='تعذّر عرض الصفحة'});
+  }
+  function go(d){
+    var t=R.i+d;
+    if(t<0||t>=R.book.count){play('tap'); return}
+    if(R.turn) play(FLIP_SND[fxChoice]||'whoosh');
+    showPage(t,d);
+  }
+  function openReader(id){
+    var b=mineList.filter(function(x){return x.id===id})[0]; if(!b) return;
+    var prep=b.kind==='pdf'
+      ? lib('pdf').then(function(){return b.pdf.arrayBuffer()}).then(function(buf){return pdfjsLib.getDocument({data:buf}).promise}).then(function(d){R.pdf=d})
+      : Promise.resolve();
+    prep.then(function(){
+      transition('#ffd60a',function(){
+        R.book=b; R.cache={}; rImg.removeAttribute('src');
+        rd.hidden=false; document.body.style.overflow='hidden'; $('rTitle').textContent=b.name;
+        rSlider.max=b.count; syncRd(); chromeShow();
+        showPage(Math.min(getProg(b.id),b.count-1),0); $('rClose').focus();
+      });
+    }).catch(function(err){view==='mine'&&say(err&&err.message?err.message:'تعذّر فتح الملف',true)});
+  }
+  function closeReader(){
+    rd.hidden=true; document.body.style.overflow=''; R.tok++;
+    Object.keys(R.cache).forEach(function(k){URL.revokeObjectURL(R.cache[k])}); R.cache={};
+    if(R.pdf){R.pdf.destroy(); R.pdf=null}
+    rImg.removeAttribute('src'); play('close'); renderMine();
+  }
+  $('rClose').addEventListener('click',closeReader);
+  $('rDir').addEventListener('click',function(){R.rtl=!R.rtl; saveRd(); syncRd(); play('tap'); chromeShow()});
+  $('rFit').addEventListener('click',function(){R.fit=R.fit==='width'?'height':'width'; saveRd(); syncRd(); play('tap'); chromeShow()});
+  $('rTurn').addEventListener('click',function(){R.turn=!R.turn; saveRd(); syncRd(); play('tap'); chromeShow()});
+  rSlider.addEventListener('input',function(){showPage(+rSlider.value-1,0); chromeShow()});
+  rStage.addEventListener('click',function(e){
+    if(R.swiped){R.swiped=false; return}
+    var f=(e.clientX-rStage.getBoundingClientRect().left)/rStage.clientWidth;
+    if(f<.3) go(R.rtl?1:-1); else if(f>.7) go(R.rtl?-1:1);
+    else if(rd.classList.contains('chrome-off')) chromeShow(); else rd.classList.add('chrome-off');
+  });
+  var tsx=0, tsy=0;
+  rStage.addEventListener('touchstart',function(e){tsx=e.touches[0].clientX; tsy=e.touches[0].clientY},{passive:true});
+  rStage.addEventListener('touchend',function(e){
+    var t=e.changedTouches[0], dx=t.clientX-tsx, dy=t.clientY-tsy;
+    var zoomed=window.visualViewport&&window.visualViewport.scale>1.05;
+    if(!zoomed&&Math.abs(dx)>55&&Math.abs(dx)>Math.abs(dy)*1.5){R.swiped=true; go((dx<0)!==R.rtl?1:-1); setTimeout(function(){R.swiped=false},350)}
+  },{passive:true});
+  document.addEventListener('keydown',function(e){
+    if(rd.hidden) return;
+    if(e.key==='Escape'){closeReader()}
+    else if(e.key==='ArrowRight') go(R.rtl?-1:1);
+    else if(e.key==='ArrowLeft') go(R.rtl?1:-1);
+    else if(e.key==='PageDown'||e.key===' '){e.preventDefault(); go(1)}
+    else if(e.key==='PageUp') go(-1);
+  });
+
   renderPubs(); render();
 })();
 </script>
+
+</body>
+</html>
